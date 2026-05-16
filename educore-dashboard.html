@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduCore — Coaching Centre Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2128;
+  --border: #30363d;
+  --blue: #2563eb;
+  --blue-soft: rgba(37,99,235,0.12);
+  --blue-glow: rgba(37,99,235,0.25);
+  --green: #10b981;
+  --green-soft: rgba(16,185,129,0.12);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245,158,11,0.12);
+  --red: #ef4444;
+  --red-soft: rgba(239,68,68,0.12);
+  --purple: #8b5cf6;
+  --purple-soft: rgba(139,92,246,0.12);
+  --text: #e6edf3;
+  --text-dim: #8b949e;
+  --text-faint: #484f58;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* LAYOUT */
+.shell { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 100;
+}
+
+.logo {
+  padding: 24px 20px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo-mark {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--text);
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.logo-mark span { color: var(--blue); }
+.logo-sub { font-size: 10px; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+
+nav { padding: 16px 12px; flex: 1; }
+
+.nav-label { font-size: 10px; color: var(--text-faint); letter-spacing: 2px; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; padding: 0 8px; margin: 16px 0 6px; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: 6px;
+  font-size: 13.5px; color: var(--text-dim);
+  cursor: pointer; transition: all 0.15s;
+  margin-bottom: 2px; text-decoration: none;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+.nav-badge {
+  margin-left: auto; background: var(--red);
+  color: #fff; font-size: 10px; font-weight: 700;
+  padding: 1px 6px; border-radius: 10px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px; border-radius: 6px; cursor: pointer;
+  transition: background 0.15s;
+}
+.user-card:hover { background: var(--surface2); }
+
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+
+.user-name { font-size: 13px; font-weight: 600; }
+.user-role { font-size: 11px; color: var(--text-dim); }
+
+/* MAIN */
+.main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; }
+
+/* TOPBAR */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 28px;
+  height: 56px;
+  display: flex; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 50;
+}
+
+.topbar-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; }
+.topbar-date { font-size: 12px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; margin-left: 4px; }
+
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+
+.ai-btn {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--blue); color: #fff;
+  border: none; border-radius: 6px;
+  padding: 7px 14px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.ai-btn:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 16px var(--blue-glow); }
+
+.notif-btn {
+  width: 34px; height: 34px; border-radius: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 16px; position: relative;
+  transition: background 0.15s;
+}
+.notif-btn:hover { background: var(--border); }
+.notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--red); border-radius: 50%; border: 1.5px solid var(--surface); }
+
+/* CONTENT */
+.content { padding: 28px; flex: 1; }
+
+/* STATS GRID */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: default;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-card.blue { border-top: 2px solid var(--blue); }
+.stat-card.green { border-top: 2px solid var(--green); }
+.stat-card.amber { border-top: 2px solid var(--amber); }
+.stat-card.purple { border-top: 2px solid var(--purple); }
+
+.stat-icon { font-size: 22px; margin-bottom: 12px; }
+.stat-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; }
+.stat-value { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 700; line-height: 1.1; margin: 4px 0 6px; }
+.stat-card.blue .stat-value { color: var(--blue); }
+.stat-card.green .stat-value { color: var(--green); }
+.stat-card.amber .stat-value { color: var(--amber); }
+.stat-card.purple .stat-value { color: var(--purple); }
+
+.stat-change { font-size: 12px; display: flex; align-items: center; gap: 4px; }
+.stat-change.up { color: var(--green); }
+.stat-change.down { color: var(--red); }
+
+/* GRID 2 COL */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+.grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+/* CARD */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.card-title { font-size: 14px; font-weight: 600; }
+.card-sub { font-size: 12px; color: var(--text-dim); margin-top: 1px; }
+.card-action { font-size: 12px; color: var(--blue); cursor: pointer; font-weight: 500; }
+.card-action:hover { text-decoration: underline; }
+.card-body { padding: 20px; }
+
+/* CHART BAR */
+.bar-chart { display: flex; flex-direction: column; gap: 14px; }
+.bar-row { display: flex; align-items: center; gap: 12px; }
+.bar-label { font-size: 12px; color: var(--text-dim); width: 80px; flex-shrink: 0; }
+.bar-track { flex: 1; height: 8px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+.bar-val { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--text-dim); width: 30px; text-align: right; }
+
+/* STUDENT TABLE */
+.student-table { width: 100%; border-collapse: collapse; }
+.student-table th { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; padding: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-weight: 500; text-align: left; border-bottom: 1px solid var(--border); }
+.student-table td { padding: 11px 0; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.student-table tr:last-child td { border-bottom: none; }
+.student-table tr:hover td { color: var(--blue); }
+
+.stu-name { font-weight: 600; font-size: 13px; }
+.stu-course { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; font-family: 'JetBrains Mono', monospace;
+}
+.badge.green { background: var(--green-soft); color: var(--green); }
+.badge.amber { background: var(--amber-soft); color: var(--amber); }
+.badge.red { background: var(--red-soft); color: var(--red); }
+.badge.blue { background: var(--blue-soft); color: var(--blue); }
+
+/* ATTENDANCE MINI */
+.attend-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.attend-row:last-child { border-bottom: none; }
+.attend-name { flex: 1; font-size: 13px; font-weight: 500; }
+.attend-pct { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; width: 42px; text-align: right; }
+.attend-mini-bar { width: 80px; height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.attend-mini-fill { height: 100%; border-radius: 3px; }
+
+/* FEE LIST */
+.fee-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.fee-item:last-child { border-bottom: none; }
+.fee-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.fee-name { flex: 1; font-size: 13px; }
+.fee-amount { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; }
+.fee-due { font-size: 11px; color: var(--text-dim); margin-top: 1px; }
+
+/* SCHEDULE */
+.schedule-item {
+  display: flex; gap: 14px; padding: 12px 0;
+  border-bottom: 1px solid var(--border); align-items: flex-start;
+}
+.schedule-item:last-child { border-bottom: none; }
+.schedule-time { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-dim); width: 52px; flex-shrink: 0; margin-top: 2px; }
+.schedule-dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+.schedule-title { font-size: 13px; font-weight: 600; }
+.schedule-meta { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+/* AI PANEL */
+.ai-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  display: none;
+}
+.ai-panel.open { display: block; }
+
+.ai-panel-header {
+  padding: 14px 20px;
+  background: linear-gradient(135deg, var(--blue-soft), var(--purple-soft));
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+
+.ai-panel-title { font-size: 14px; font-weight: 600; flex: 1; }
+.ai-close { cursor: pointer; font-size: 18px; color: var(--text-dim); line-height: 1; }
+.ai-close:hover { color: var(--text); }
+
+.ai-messages { padding: 16px 20px; max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+
+.ai-msg { display: flex; gap: 10px; }
+.ai-msg.user { flex-direction: row-reverse; }
+
+.ai-avatar {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+
+.ai-bubble {
+  max-width: 80%; padding: 9px 13px; border-radius: 8px;
+  font-size: 13px; line-height: 1.55;
+}
+
+.ai-msg.bot .ai-bubble { background: var(--surface2); border: 1px solid var(--border); border-top-left-radius: 2px; }
+.ai-msg.user .ai-bubble { background: var(--blue); color: #fff; border-top-right-radius: 2px; }
+
+.ai-input-row {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 10px;
+}
+
+.ai-input {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border);
+  color: var(--text); padding: 9px 13px; border-radius: 6px;
+  font-size: 13px; font-family: 'DM Sans', sans-serif; outline: none;
+  transition: border-color 0.2s;
+}
+.ai-input:focus { border-color: var(--blue); }
+.ai-input::placeholder { color: var(--text-faint); }
+
+.ai-send {
+  background: var(--blue); border: none; color: #fff;
+  padding: 9px 16px; border-radius: 6px; cursor: pointer;
+  font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+  transition: background 0.15s;
+}
+.ai-send:hover { background: #1d4ed8; }
+.ai-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* QUICK PROMPTS */
+.quick-prompts { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 20px 14px; }
+.qp { padding: 5px 11px; border: 1px solid var(--border); border-radius: 20px; font-size: 12px; color: var(--text-dim); cursor: pointer; transition: all 0.15s; }
+.qp:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); }
+
+/* DONUT */
+.donut-wrap { display: flex; align-items: center; gap: 20px; }
+.donut { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+.donut svg { transform: rotate(-90deg); }
+.donut-label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.donut-pct { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--green); }
+.donut-sub { font-size: 10px; color: var(--text-dim); }
+.donut-legend { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* TYPING */
+.typing-dots span { display: inline-block; width: 5px; height: 5px; background: var(--text-dim); border-radius: 50%; animation: tbounce 1.2s infinite; margin-right: 3px; }
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes tbounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+
+/* ANIMATE IN */
+.fade-in { animation: fadeUp 0.5s ease both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+.fade-in:nth-child(1){animation-delay:0s}
+.fade-in:nth-child(2){animation-delay:0.07s}
+.fade-in:nth-child(3){animation-delay:0.14s}
+.fade-in:nth-child(4){animation-delay:0.21s}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+  .sidebar{width:200px;}
+  .main{margin-left:200px;}
+}
+@media(max-width:640px){
+  .sidebar{display:none;}
+  .main{margin-left:0;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .content{padding:16px;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">Edu<span>Core</span></div>
+    <div class="logo-sub">Admin Panel</div>
+  </div>
+  <nav>
+    <div class="nav-label">Main</div>
+    <a class="nav-item active"><span class="icon">📊</span> Dashboard</a>
+    <a class="nav-item"><span class="icon">🎓</span> Students <span class="nav-badge">3</span></a>
+    <a class="nav-item"><span class="icon">📚</span> Courses</a>
+    <a class="nav-item"><span class="icon">🗓</span> Schedule</a>
+    <div class="nav-label">Finance</div>
+    <a class="nav-item"><span class="icon">💰</span> Fees <span class="nav-badge">5</span></a>
+    <a class="nav-item"><span class="icon">📈</span> Reports</a>
+    <div class="nav-label">Tools</div>
+    <a class="nav-item"><span class="icon">✉️</span> Messages</a>
+    <a class="nav-item"><span class="icon">⚙️</span> Settings</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">AT</div>
+      <div>
+        <div class="user-name">Ashutosh T.</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Dashboard</div>
+    </div>
+    <span class="topbar-date" id="liveDate"></span>
+    <div class="topbar-right">
+      <div class="notif-btn">🔔<div class="notif-dot"></div></div>
+      <button class="ai-btn" onclick="toggleAI()">✨ Ask AI</button>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- AI PANEL -->
+    <div class="ai-panel" id="aiPanel">
+      <div class="ai-panel-header">
+        <div style="font-size:20px;">✨</div>
+        <div class="ai-panel-title">EduCore AI Assistant</div>
+        <div class="ai-close" onclick="toggleAI()">×</div>
+      </div>
+      <div class="ai-messages" id="aiMessages">
+        <div class="ai-msg bot">
+          <div class="ai-avatar">✨</div>
+          <div class="ai-bubble">Hi! I'm your EduCore AI. I can help you analyse student performance, generate reports, suggest fee reminders, or answer questions about your coaching centre. What do you need?</div>
+        </div>
+      </div>
+      <div class="quick-prompts">
+        <div class="qp" onclick="askAI('Which students need attention this week?')">🎯 Students needing attention</div>
+        <div class="qp" onclick="askAI('Which fees are overdue?')">💰 Overdue fees</div>
+        <div class="qp" onclick="askAI('Give me a summary of this month performance')">📊 Monthly summary</div>
+        <div class="qp" onclick="askAI('How can I improve student attendance?')">📈 Improve attendance</div>
+      </div>
+      <div class="ai-input-row">
+        <input class="ai-input" id="aiInput" placeholder="Ask anything about your centre…" onkeydown="if(event.key==='Enter')sendAI()"/>
+        <button class="ai-send" id="aiSend" onclick="sendAI()">Send</button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-grid">
+      <div class="stat-card blue fade-in">
+        <div class="stat-icon">🎓</div>
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value">248</div>
+        <div class="stat-change up">▲ 12 this month</div>
+      </div>
+      <div class="stat-card green fade-in">
+        <div class="stat-icon">✅</div>
+        <div class="stat-label">Avg Attendance</div>
+        <div class="stat-value">84%</div>
+        <div class="stat-change up">▲ 3% vs last month</div>
+      </div>
+      <div class="stat-card amber fade-in">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Fees Collected</div>
+        <div class="stat-value">₹4.2L</div>
+        <div class="stat-change down">▼ ₹18K pending</div>
+      </div>
+      <div class="stat-card purple fade-in">
+        <div class="stat-icon">📚</div>
+        <div class="stat-label">Active Courses</div>
+        <div class="stat-value">14</div>
+        <div class="stat-change up">▲ 2 new batches</div>
+      </div>
+    </div>
+
+    <!-- ROW 2 -->
+    <div class="grid-3">
+
+      <!-- ENROLMENT BAR CHART -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Enrolment by Course</div>
+            <div class="card-sub">Current batch strength</div>
+          </div>
+          <span class="card-action">View All</span>
+        </div>
+        <div class="card-body">
+          <div class="bar-chart">
+            <div class="bar-row">
+              <div class="bar-label">JEE Mains</div>
+              <div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--blue);"></div></div>
+              <div class="bar-val">88</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">NEET</div>
+              <div class="bar-track"><div class="bar-fill" style="width:72%;background:var(--green);"></div></div>
+              <div class="bar-val">72</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Class 10th</div>
+              <div class="bar-track"><div class="bar-fill" style="width:54%;background:var(--amber);"></div></div>
+              <div class="bar-val">54</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Class 12th</div>
+              <div class="bar-track"><div class="bar-fill" style="width:34%;background:var(--purple);"></div></div>
+              <div class="bar-val">34</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATTENDANCE DONUT -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Attendance Today</div>
+            <div class="card-sub">May 16, 2026</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="donut-wrap">
+            <div class="donut">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--surface2)" stroke-width="12"/>
+                <circle cx="50" cy="50" r="38" fill="none" stroke="var(--green)" stroke-width="12"
+                  stroke-dasharray="209 239" stroke-linecap="round"/>
+              </svg>
+              <div class="donut-label"><div class="donut-pct">87%</div><div class="donut-sub">present</div></div>
+            </div>
+            <div class="donut-legend">
+              <div class="legend-row"><div class="legend-dot" style="background:var(--green)"></div>Present — 216</div>
+              <div class="legend-row"><div class="legend-dot" style="background:var(--red)"></div>Absent — 22</div>
+              <div class="legend-row"><div class="legend-dot" style="background:var(--amber)"></div>Late — 10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ROW 3 -->
+    <div class="grid-2">
+
+      <!-- STUDENT TABLE -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Recent Students</div>
+            <div class="card-sub">Newly enrolled this month</div>
+          </div>
+          <span class="card-action">See All</span>
+        </div>
+        <div class="card-body" style="padding:0 20px;">
+          <table class="student-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Attend.</th>
+                <th>Fees</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="stu-name">Riya Sharma</div><div class="stu-course">JEE Mains</div></td>
+                <td>92%</td>
+                <td>₹8,500</td>
+                <td><span class="badge green">Paid</span></td>
+              </tr>
+              <tr>
+                <td><div class="stu-name">Arjun Mehta</div><div class="stu-course">NEET</div></td>
+                <td>78%</td>
+                <td>₹9,000</td>
+                <td><span class="badge amber">Partial</span></td>
+              </tr>
+              <tr>
+                <td><div class="stu-name">Priya Patel</div><div class="stu-course">Class 12th</div></td>
+                <td>65%</td>
+                <td>₹6,000</td>
+                <td><span class="badge red">Due</span></td>
+              </tr>
+              <tr>
+                <td><div class="stu-name">Kabir Singh</div><div class="stu-course">JEE Mains</div></td>
+                <td>88%</td>
+                <td>₹8,500</td>
+                <td><span class="badge green">Paid</span></td>
+              </tr>
+              <tr>
+                <td><div class="stu-name">Neha Gupta</div><div class="stu-course">Class 10th</div></td>
+                <td>71%</td>
+                <td>₹5,500</td>
+                <td><span class="badge red">Due</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TODAY'S SCHEDULE -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Today's Schedule</div>
+            <div class="card-sub">Classes & sessions</div>
+          </div>
+          <span class="card-action">Add Class</span>
+        </div>
+        <div class="card-body" style="padding:0 20px;">
+          <div class="schedule-item">
+            <div class="schedule-time">9:00 AM</div>
+            <div class="schedule-dot" style="background:var(--green)"></div>
+            <div>
+              <div class="schedule-title">Physics — Wave Optics</div>
+              <div class="schedule-meta">JEE Batch A · Room 101 · Mr. Verma</div>
+            </div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-time">11:00 AM</div>
+            <div class="schedule-dot" style="background:var(--blue)"></div>
+            <div>
+              <div class="schedule-title">Chemistry — Organic</div>
+              <div class="schedule-meta">NEET Batch · Room 202 · Ms. Rao</div>
+            </div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-time">1:30 PM</div>
+            <div class="schedule-dot" style="background:var(--amber)"></div>
+            <div>
+              <div class="schedule-title">Maths — Integration</div>
+              <div class="schedule-meta">Class 12 · Room 103 · Mr. Joshi</div>
+            </div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-time">3:30 PM</div>
+            <div class="schedule-dot" style="background:var(--purple)"></div>
+            <div>
+              <div class="schedule-title">Mock Test — Full Syllabus</div>
+              <div class="schedule-meta">JEE + NEET · Main Hall</div>
+            </div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-time">5:00 PM</div>
+            <div class="schedule-dot" style="background:var(--red)"></div>
+            <div>
+              <div class="schedule-title">Doubt Session</div>
+              <div class="schedule-meta">All Batches · Library</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ROW 4 -->
+    <div class="grid-2">
+
+      <!-- ATTENDANCE TABLE -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Low Attendance Alert</div>
+            <div class="card-sub">Students below 75% — needs follow-up</div>
+          </div>
+          <span class="card-action">Send SMS</span>
+        </div>
+        <div class="card-body" style="padding:0 20px;">
+          <div class="attend-row">
+            <div class="attend-name">Priya Patel</div>
+            <div class="attend-mini-bar"><div class="attend-mini-fill" style="width:65%;background:var(--red)"></div></div>
+            <div class="attend-pct" style="color:var(--red)">65%</div>
+          </div>
+          <div class="attend-row">
+            <div class="attend-name">Neha Gupta</div>
+            <div class="attend-mini-bar"><div class="attend-mini-fill" style="width:71%;background:var(--amber)"></div></div>
+            <div class="attend-pct" style="color:var(--amber)">71%</div>
+          </div>
+          <div class="attend-row">
+            <div class="attend-name">Rohit Kumar</div>
+            <div class="attend-mini-bar"><div class="attend-mini-fill" style="width:68%;background:var(--red)"></div></div>
+            <div class="attend-pct" style="color:var(--red)">68%</div>
+          </div>
+          <div class="attend-row">
+            <div class="attend-name">Anjali Verma</div>
+            <div class="attend-mini-bar"><div class="attend-mini-fill" style="width:73%;background:var(--amber)"></div></div>
+            <div class="attend-pct" style="color:var(--amber)">73%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEE PENDING -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Pending Fees</div>
+            <div class="card-sub">Requires collection this week</div>
+          </div>
+          <span class="card-action">Remind All</span>
+        </div>
+        <div class="card-body" style="padding:0 20px;">
+          <div class="fee-item">
+            <div class="fee-dot" style="background:var(--red)"></div>
+            <div class="fee-name">
+              <div>Priya Patel</div>
+              <div class="fee-due">Due: 10 May 2026</div>
+            </div>
+            <div>
+              <div class="fee-amount" style="color:var(--red)">₹6,000</div>
+              <div><span class="badge red">Overdue</span></div>
+            </div>
+          </div>
+          <div class="fee-item">
+            <div class="fee-dot" style="background:var(--amber)"></div>
+            <div class="fee-name">
+              <div>Arjun Mehta</div>
+              <div class="fee-due">Partial — Due: 18 May 2026</div>
+            </div>
+            <div>
+              <div class="fee-amount" style="color:var(--amber)">₹4,500</div>
+              <div><span class="badge amber">Partial</span></div>
+            </div>
+          </div>
+          <div class="fee-item">
+            <div class="fee-dot" style="background:var(--red)"></div>
+            <div class="fee-name">
+              <div>Neha Gupta</div>
+              <div class="fee-due">Due: 12 May 2026</div>
+            </div>
+            <div>
+              <div class="fee-amount" style="color:var(--red)">₹5,500</div>
+              <div><span class="badge red">Overdue</span></div>
+            </div>
+          </div>
+          <div class="fee-item">
+            <div class="fee-dot" style="background:var(--amber)"></div>
+            <div class="fee-name">
+              <div>Rohit Kumar</div>
+              <div class="fee-due">Due: 20 May 2026</div>
+            </div>
+            <div>
+              <div class="fee-amount" style="color:var(--amber)">₹8,500</div>
+              <div><span class="badge amber">Pending</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+</div>
+
+<script>
+// ── LIVE DATE ──────────────────────────────
+function updateDate() {
+  const now = new Date();
+  document.getElementById('liveDate').textContent =
+    now.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' }) +
+    ' · ' + now.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+}
+updateDate();
+setInterval(updateDate, 30000);
+
+// ── AI PANEL TOGGLE ────────────────────────
+function toggleAI() {
+  const panel = document.getElementById('aiPanel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) {
+    setTimeout(() => document.getElementById('aiInput').focus(), 100);
+  }
+}
+
+// ── AI CHAT ────────────────────────────────
+const SYSTEM_PROMPT = `You are EduCore AI, a smart assistant for an Indian coaching centre dashboard.
+The centre has:
+- 248 students across JEE Mains (88), NEET (72), Class 10th (54), Class 12th (34)
+- Average attendance: 84%. Today's attendance: 87% (216 present, 22 absent, 10 late)
+- Fees collected: ₹4.2 Lakh. Pending: ₹18,000 from 4 students (Priya Patel ₹6000 overdue, Arjun Mehta ₹4500 partial, Neha Gupta ₹5500 overdue, Rohit Kumar ₹8500 pending)
+- Low attendance students: Priya Patel 65%, Rohit Kumar 68%, Neha Gupta 71%, Anjali Verma 73%
+- Today's classes: Physics Wave Optics 9AM, Chemistry Organic 11AM, Maths Integration 1:30PM, Mock Test 3:30PM, Doubt Session 5PM
+- 14 active courses, 2 new batches this month, 12 new students enrolled this month
+
+Be concise, practical, and helpful. Give specific actionable advice relevant to an Indian coaching centre. Use bullet points when listing items. Keep responses under 150 words.`;
+
+let chatHistory = [];
+
+async function sendAI() {
+  const input = document.getElementById('aiInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  askAI(msg);
+}
+
+async function askAI(msg) {
+  addAIMsg(msg, 'user');
+  chatHistory.push({ role: 'user', content: msg });
+
+  const sendBtn = document.getElementById('aiSend');
+  sendBtn.disabled = true;
+
+  // Typing indicator
+  const typingId = 'typing_' + Date.now();
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'ai-msg bot'; typingDiv.id = typingId;
+  typingDiv.innerHTML = `<div class="ai-avatar">✨</div><div class="ai-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  document.getElementById('aiMessages').appendChild(typingDiv);
+  scrollAI();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Sorry, I could not get a response. Please try again.';
+    chatHistory.push({ role: 'assistant', content: reply });
+    document.getElementById(typingId)?.remove();
+    addAIMsg(reply, 'bot');
+  } catch (e) {
+    document.getElementById(typingId)?.remove();
+    addAIMsg('Connection error. Make sure you are online and try again.', 'bot');
+  }
+
+  sendBtn.disabled = false;
+  document.getElementById('aiInput').focus();
+}
+
+function addAIMsg(text, role) {
+  const div = document.createElement('div');
+  div.className = 'ai-msg ' + role;
+  const avatar = role === 'bot' ? '<div class="ai-avatar">✨</div>' : '';
+  div.innerHTML = `${avatar}<div class="ai-bubble">${text.replace(/\n/g,'<br>')}</div>`;
+  document.getElementById('aiMessages').appendChild(div);
+  scrollAI();
+}
+
+function scrollAI() {
+  const m = document.getElementById('aiMessages');
+  setTimeout(() => m.scrollTop = m.scrollHeight, 50);
+}
+
+document.getElementById('aiInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendAI();
+});
+</script>
+</body>
+</html>
